@@ -1,7 +1,9 @@
 package com.example.zachet
 
+import android.R.attr.icon
 import android.content.Intent
 import android.os.Bundle
+import android.view.MenuItem
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,7 +33,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -76,10 +84,11 @@ fun GreetingPreview() {
     }
 }
 
+
 @Composable
 fun MainScreen() {
     for(i in 1..15){
-        taskObject.taskAdd(task(i,R.drawable.book_2_24px,"delenie$i","math$i","math sciense very large description because i don't know english bukovki xdxd$i","do ${i*i} veka"))
+        taskObject.taskAdd(task(i,R.drawable.book_2_24px,"delenie$i","math$i","math sciense very large description because i don't know english bukovki xdxd$i","do ${i*i} veka",false))
     }
 
     val context = LocalContext.current
@@ -141,8 +150,78 @@ fun MainScreen() {
     }
 }
 
+
+
+
+@Composable
+fun Tasks_check(t: task,confirmed: Boolean){
+    val context = LocalContext.current
+    if(t.confirm == confirmed){
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = setColor(t.id)
+            ),
+            onClick = {
+                val intent = Intent(context, PredmetActivity::class.java).apply {
+                    putExtra("id", t.id)
+                    putExtra("image", t.image)
+                    putExtra("name", t.name)
+                    putExtra("name_prd", t.name_Prd)
+                    putExtra("description", t.description)
+                    putExtra("srok", t.srok)
+                    putExtra("confirm", t.confirm)
+                }
+                context.startActivity(intent)
+            }
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Image(
+                    painter = painterResource(t.image),
+                    contentDescription =  t.name,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(12.dp, RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop,
+
+                    )
+
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = t.name,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFF5F5F5)
+                )
+                Text(
+                    text = t.description,
+                    color = Color(0xFFB3B3B8)
+                )
+            }
+        }
+    }
+}
+
+
 @Composable
 fun setColor(id: Int): Color {
+    if(taskObject.getChel(id).confirm==true){
+        return Color(0xFF497551)
+    }
     if(taskObject.getPrioir(id)>=5){
         return Color(0xFF754949)
     }else{
@@ -168,6 +247,7 @@ fun Tasks(t: task){
                 putExtra("name_prd", t.name_Prd)
                 putExtra("description", t.description)
                 putExtra("srok", t.srok)
+                putExtra("confirm", t.confirm)
             }
             context.startActivity(intent)
         }

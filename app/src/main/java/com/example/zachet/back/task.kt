@@ -7,4 +7,5 @@ data class task(
     val name_Prd: String,
     val description: String,
     val srok: String,
+    val confirm: Boolean,
 )

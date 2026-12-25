@@ -95,7 +95,7 @@ fun Greeting(onBack:()-> Unit) {
                     )
                 }
                 Text(
-                    text = "Создать предмте",
+                    text = "Создать предмet",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFF2F2F2)
@@ -153,13 +153,15 @@ fun Greeting(onBack:()-> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         enabled = enabledButton,
                         onClick = {
+                            var idstart = taskObject.tasks.size
                             val acc= task(
-                                id = 100,
+                                id = idstart++,
                                 image = R.drawable.book_2_24px,
                                 name = name.text.toString(),
                                 name_Prd = name_prd.text.toString(),
                                 description = description.text.toString(),
-                                srok = srok.text.toString()
+                                srok = srok.text.toString(),
+                                confirm = false
                             )
 
                             val intent= Intent(

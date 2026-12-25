@@ -53,8 +53,9 @@ class PredmetActivity : ComponentActivity() {
         val name_prd=intent.getStringExtra("name_prd")?:""
         val description=intent.getStringExtra("description")?:""
         val srok=intent.getStringExtra("srok")?:""
+        val confirm=intent.getBooleanExtra("confirm",false)
         setContent {
-            PredmetScreen(id,image,name,name_prd,description,srok,onBack = {
+            PredmetScreen(id,image,name,name_prd,description,srok,confirm,onBack = {
                 finish()
             })
         }
@@ -65,7 +66,7 @@ class PredmetActivity : ComponentActivity() {
 @Composable
 fun GreetingPreview2() {
     ZachetTheme {
-        PredmetScreen(1,R.drawable.book_2_24px,"aboba","math","description","1111aa",{})
+        PredmetScreen(1,R.drawable.book_2_24px,"aboba","math","description","1111aa",false,{})
     }
 }
 
@@ -78,10 +79,11 @@ fun PredmetScreen(
     name_prd: String,
     description: String,
     srok: String,
+    confirm: Boolean,
     onBack: () -> Unit
 ) {
 
-    val Tasks = task(id, image,name,name_prd,description,srok)
+    val Tasks = task(id, image,name,name_prd,description,srok,confirm)
     val prior = taskObject.getPrioir(Tasks.id)
 
     Scaffold(
@@ -173,6 +175,12 @@ fun PredmetScreen(
                     }
                     Text("Важность : ${prior}", color = Color.White)
                     HorizontalDivider(color = Color(0xFF2C2C32))
+                    Button(
+                        onClick = { taskObject.confirmedPP(Tasks)},
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Я сделал")
+                    }
                 }
             }
         }
