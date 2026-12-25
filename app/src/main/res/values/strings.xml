@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Zachet</string>
+    <string name="title_activity_predmet">PredmetActivity</string>
+    <string name="title_activity_admin">AdminActivity</string>
+</resources>
