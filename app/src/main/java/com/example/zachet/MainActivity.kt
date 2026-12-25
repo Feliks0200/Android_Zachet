@@ -75,7 +75,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
@@ -84,64 +83,122 @@ fun GreetingPreview() {
     }
 }
 
-
 @Composable
 fun MainScreen() {
-    for(i in 1..15){
-        taskObject.taskAdd(task(i,R.drawable.book_2_24px,"delenie$i","math$i","math sciense very large description because i don't know english bukovki xdxd$i","do ${i*i} veka",false))
-    }
-
     val context = LocalContext.current
-
     val tasks = taskObject.tasks
-    var testing by remember{ mutableStateOf(false) }
-    if(tasks.isEmpty()){
-        testing=true
-    }else{
-        testing=false
+    var testing by remember { mutableStateOf(false) }
+    var filterState by remember { mutableStateOf<Boolean?>(null) }
+
+    if (taskObject.tasks.isEmpty()) {
+        for (i in 0..14) {
+            taskObject.taskAdd(
+                task(
+                    i,
+                    R.drawable.book_2_24px,
+                    "delenie$i",
+                    "math$i",
+                    "math sciense very large description because i don't know english bukovki xdxd$i",
+                    "do ${i * i} veka",
+                    false
+                )
+            )
+        }
     }
-    if(testing){
-        Box(
+
+    val filteredTasks = when (filterState) {
+        null -> tasks
+        true -> tasks.filter { it.confirm == true }
+        false -> tasks.filter { it.confirm == false }
+    }
+
+    if (tasks.isEmpty()) {
+        testing = true
+    } else {
+        testing = false
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF121212))
+    ) {
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFF121212))
+                .fillMaxWidth()
+                .padding(top = 36.dp, start = 16.dp, end = 16.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+            Button(
+                onClick = { filterState = null },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (filterState == null) Color(0xFF497551) else Color(0xFF242428)
+                )
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.filter_none_24px),
-                    contentDescription = "задач нету",
-                    modifier = Modifier.size(100.dp),
-                    tint = Color(0xFF9E9EA6)
+                Text("Все")
+            }
+            Button(
+                onClick = { filterState = true },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (filterState == true) Color(0xFF497551) else Color(0xFF242428)
                 )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "Пока задач нету",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    color = Color(0xFFFFFFFF),
-                    textAlign = TextAlign.Center
+            ) {
+                Text("Сделанные")
+            }
+            Button(
+                onClick = { filterState = false },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (filterState == false) Color(0xFF497551) else Color(0xFF242428)
                 )
+            ) {
+                Text("Не сделанные")
+            }
+        }
+
+        if (testing || filteredTasks.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF121212))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.filter_none_24px),
+                        contentDescription = "задач нету",
+                        modifier = Modifier.size(100.dp),
+                        tint = Color(0xFF9E9EA6)
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "Пока задач нету",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 24.sp,
+                        color = Color(0xFFFFFFFF),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF121212)),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(filteredTasks, key = { it.id }) { t ->
+                    Tasks(t)
+                }
             }
         }
     }
-    else{
-        LazyVerticalGrid (
-            columns = GridCells.Fixed(2),
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFF121212)),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(tasks,key={it.id}){ t->Tasks(t)
-            }
-        }
-    }
+
     Button(onClick = {
         val intent = Intent(context, AdminActivity::class.java)
         context.startActivity(intent)
@@ -150,13 +207,10 @@ fun MainScreen() {
     }
 }
 
-
-
-
 @Composable
-fun Tasks_check(t: task,confirmed: Boolean){
+fun Tasks_check(t: task, confirmed: Boolean) {
     val context = LocalContext.current
-    if(t.confirm == confirmed){
+    if (t.confirm == confirmed) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -185,15 +239,13 @@ fun Tasks_check(t: task,confirmed: Boolean){
             ) {
                 Image(
                     painter = painterResource(t.image),
-                    contentDescription =  t.name,
+                    contentDescription = t.name,
                     modifier = Modifier
                         .fillMaxWidth()
                         .shadow(12.dp, RoundedCornerShape(12.dp))
                         .clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.Crop,
-
-                    )
-
+                    contentScale = ContentScale.Crop
+                )
             }
             Column(
                 modifier = Modifier
@@ -216,21 +268,20 @@ fun Tasks_check(t: task,confirmed: Boolean){
     }
 }
 
-
 @Composable
 fun setColor(id: Int): Color {
-    if(taskObject.getChel(id).confirm==true){
+    if (taskObject.getChel(id).confirm == true) {
         return Color(0xFF497551)
     }
-    if(taskObject.getPrioir(id)>=5){
+    if (taskObject.getPrioir(id) >= 5) {
         return Color(0xFF754949)
-    }else{
+    } else {
         return Color(0xFF242428)
     }
 }
 
 @Composable
-fun Tasks(t: task){
+fun Tasks(t: task) {
     val context = LocalContext.current
 
     Card(
@@ -261,15 +312,13 @@ fun Tasks(t: task){
         ) {
             Image(
                 painter = painterResource(t.image),
-                contentDescription =  t.name,
+                contentDescription = t.name,
                 modifier = Modifier
                     .fillMaxWidth()
                     .shadow(12.dp, RoundedCornerShape(12.dp))
                     .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop,
-
-                )
-
+                contentScale = ContentScale.Crop
+            )
         }
         Column(
             modifier = Modifier
